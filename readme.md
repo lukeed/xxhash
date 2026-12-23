@@ -28,7 +28,7 @@ Only `init` is async. Create one instance and reuse it. The WebAssembly is 18 KB
 ### Which one?
 
 - `xxh64` is the fastest here, and the most widely supported.
-- `xxh3` is newer, but it's built for wide SIMD that WebAssembly doesn't have. Use it when something else needs XXH3.
+- `xxh3` is newer, and the fastest in native code. But it relies on a SIMD multiply that Blood can't use yet, so it's slower than `xxh64` here. Use it when something else needs XXH3.
 - `xxh128` is the 128-bit XXH3, for when you have billions of items & can't have a collision.
 
 ### Loading WebAssembly
