@@ -22,7 +22,14 @@
     },
     "./package.json": "./package.json"
   },
-  "keywords": ["checksum", "hash", "wasm", "xxh3", "xxh64", "xxhash"],
+  "keywords": [
+    "checksum",
+    "hash",
+    "wasm",
+    "xxh3",
+    "xxh64",
+    "xxhash"
+  ],
   "imports": {
     "#xxhash": {
       "workerd": "./xxhash.source.js",
