@@ -1,0 +1,116 @@
+namespace xxhash
+
+@export("xxh64")
+@overflow(wrap)
+pub fn xxh64(src: u32, length: u32, seed: u64) -> u64 {
+    provide { std.Unsafe } {
+        if length < 32 { return tail(src, length, seed + P64_5 + length.to_u64()) }
+        let full = length & ~31
+        let lanes = stripes(src, full, seeded(seed))
+        tail(src + full, length & 31, merge(lanes) + length.to_u64())
+    }
+}
+
+@export("xxh64_start")
+@overflow(wrap)
+pub fn xxh64_start(state: u32, seed: u64) {
+    provide { std.Unsafe } {
+        put_four(state + LANES, seeded(seed))
+        put(state + TOTAL, 0)
+        put(state + SEED, seed)
+        put_small(state + FILL, 0)
+    }
+}
+
+@export("xxh64_update")
+@overflow(wrap)
+pub fn xxh64_update(state: u32, src: u32, length: u32) {
+    provide { std.Unsafe } {
+        let fill = small(state + FILL)
+        put(state + TOTAL, u64_at(state + TOTAL) + length.to_u64())
+        if fill + length < 32 {
+            copy(state + BUFFER + fill, src, length)
+            put_small(state + FILL, fill + length)
+            return
+        }
+        let lanes = four(state + LANES)
+        let at: u32 = 0
+        if fill > 0 {
+            at = 32 - fill
+            copy(state + BUFFER + fill, src, at)
+            lanes = stripes(state + BUFFER, 32, lanes)
+        }
+        let full = (length - at) & ~31
+        put_four(state + LANES, stripes(src + at, full, lanes))
+        let rest = length - at - full
+        copy(state + BUFFER, src + at + full, rest)
+        put_small(state + FILL, rest)
+    }
+}
+
+@export("xxh64_finish")
+@overflow(wrap)
+pub fn xxh64_finish(state: u32) -> u64 {
+    provide { std.Unsafe } {
+        let total = u64_at(state + TOTAL)
+        let hash = if total < 32 { u64_at(state + SEED) + P64_5 } else { merge(four(state + LANES)) }
+        tail(state + BUFFER, small(state + FILL), hash + total)
+    }
+}
+
+@overflow(wrap)
+fn seeded(seed: u64) -> [u64; 4] { [seed + P64_1 + P64_2, seed + P64_2, seed, seed - P64_1] }
+
+@overflow(wrap)
+fn round(lane: u64, word: u64) -> u64 { (lane + word * P64_2).rotate_left(31) * P64_1 }
+
+/// Mixes `length` bytes, which must be a multiple of 32.
+@overflow(wrap)
+fn stripes(src: u32, length: u32, lanes: [u64; 4]) -> [u64; 4] needs { std.Unsafe } {
+    let a = lanes[0]
+    let b = lanes[1]
+    let c = lanes[2]
+    let d = lanes[3]
+    let at = src
+    let end = src + length
+    while at < end {
+        let words = four(at)
+        a = round(a, words[0])
+        b = round(b, words[1])
+        c = round(c, words[2])
+        d = round(d, words[3])
+        at += 32
+    }
+    [a, b, c, d]
+}
+
+@overflow(wrap)
+fn merge(lanes: [u64; 4]) -> u64 {
+    let hash = lanes[0].rotate_left(1) + lanes[1].rotate_left(7) + lanes[2].rotate_left(12) + lanes[3].rotate_left(18)
+    for i in 0..4 { hash = (hash ^ round(0, lanes[i])) * P64_1 + P64_4 }
+    hash
+}
+
+/// Mixes the last 0 to 31 bytes.
+@overflow(wrap)
+fn tail(src: u32, length: u32, start: u64) -> u64 needs { std.Unsafe } {
+    let hash = start
+    let at = src
+    let left = length
+    while left >= 8 {
+        hash = (hash ^ round(0, u64_at(at))).rotate_left(27) * P64_1 + P64_4
+        at += 8
+        left -= 8
+    }
+    if left >= 4 {
+        hash = (hash ^ (u32_at(at) * P64_1)).rotate_left(23) * P64_2 + P64_3
+        at += 4
+        left -= 4
+    }
+    while left > 0 {
+        hash = (hash ^ (u8_at(at) * P64_5)).rotate_left(11) * P64_1
+        at += 1
+        left -= 1
+    }
+    avalanche64(hash)
+}

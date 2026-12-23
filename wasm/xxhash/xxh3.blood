@@ -1,0 +1,225 @@
+namespace xxhash
+
+const MX1: u64 = 0x165667919e3779f9
+const MX2: u64 = 0x9fb21c651e98df25
+
+/// Pairs of secret words for each 16 bytes.
+const KEYS: [u64; 16] = [
+    0xbe4ba423396cfeb8, 0x1cad21f72c81017c, 0xdb979083e96dd4de, 0x1f67b3b7a4a44072,
+    0x78e5c0cc4ee679cb, 0x2172ffcc7dd05a82, 0x8e2443f7744608b8, 0x4c263a81e69035e0,
+    0xcb00c391bb52283c, 0xa32e531b8b65d088, 0x4ef90da297486471, 0xd8acdea946ef1938,
+    0x3f349ce33f76faa8, 0x1d4f0bc7c7bbdcf9, 0x3159b4cd4be0518a, 0x647378d9c97e9fc8,
+
+]
+
+/// The same after the first 128 bytes, where the secret starts 3 bytes later.
+const LATE: [u64; 14] = [
+    0x81017cbe4ba42339, 0x6dd4de1cad21f72c,
+    0xa44072db979083e9, 0xe679cb1f67b3b7a4,
+    0xd05a8278e5c0cc4e, 0x4608b82172ffcc7d,
+    0x9035e08e2443f774, 0x52283c4c263a81e6,
+    0x65d088cb00c391bb, 0x486471a32e531b8b,
+    0xef19384ef90da297, 0x76faa8d8acdea946,
+    0xbbdcf93f349ce33f, 0xe0518a1d4f0bc7c7,
+]
+
+@export("xxh3")
+@overflow(wrap)
+pub fn xxh3(state: u32, src: u32, length: u32, seed: u64) -> u64 {
+    provide { std.Unsafe } {
+        if length <= 240 { return short(src, length, seed) }
+        long(state, src, length, seed)
+        finish(state + SCRATCH, state + SECRET + 11, length.to_u64() * P64_1)
+    }
+}
+
+@export("xxh3_finish")
+@overflow(wrap)
+pub fn xxh3_finish(state: u32) -> u64 {
+    provide { std.Unsafe } {
+        let total = u64_at(state + TOTAL)
+        if total <= 240 { return short(state + BUFFER, total.to_u32(), u64_at(state + SEED)) }
+        close(state)
+        finish(state + SCRATCH, state + SECRET + 11, total * P64_1)
+    }
+}
+
+/// Writes the high half to `SCRATCH`, and returns the low half.
+@export("xxh128")
+@overflow(wrap)
+pub fn xxh128(state: u32, src: u32, length: u32, seed: u64) -> u64 {
+    provide { std.Unsafe } {
+        if length <= 240 { return short128(state + SCRATCH, src, length, seed) }
+        long(state, src, length, seed)
+        both(state, length.to_u64())
+    }
+}
+
+@export("xxh128_finish")
+@overflow(wrap)
+pub fn xxh128_finish(state: u32) -> u64 {
+    provide { std.Unsafe } {
+        let total = u64_at(state + TOTAL)
+        if total <= 240 { return short128(state + SCRATCH, state + BUFFER, total.to_u32(), u64_at(state + SEED)) }
+        close(state)
+        both(state, total)
+    }
+}
+
+@overflow(wrap)
+fn both(state: u32, total: u64) -> u64 needs { std.Unsafe } {
+    let low = finish(state + SCRATCH, state + SECRET + 11, total * P64_1)
+    let high = finish(state + SCRATCH, state + SECRET + 117, ~(total * P64_2))
+    put(state + SCRATCH, high)
+    low
+}
+
+@overflow(wrap)
+fn short(src: u32, length: u32, seed: u64) -> u64 needs { std.Unsafe } {
+    if length > 16 { return medium(src, length, seed) }
+    let size = length.to_u64()
+    if length > 8 {
+        let low = (0x6782737bea4239b9 + seed) ^ u64_at(src)
+        let high = (0xaf56bc3b0996523a - seed) ^ u64_at(src + length - 8)
+        return avalanche(size + low.swap_bytes() + high + fold(low, high))
+    }
+    if length >= 4 {
+        let words = u32_at(src + length - 4) | (u32_at(src) << 32)
+        let x = (0xc73ab174c5ecd5a2 - spread(seed)) ^ words
+        let y = (x ^ x.rotate_left(49) ^ x.rotate_left(24)) * MX2
+        let z = (y ^ ((y >> 35) + size)) * MX2
+        return z ^ (z >> 28)
+    }
+    if length > 0 { return avalanche64((0x87275a9b + seed) ^ bytes(src, length)) }
+    avalanche64(seed ^ 0x8726f9105dc21ddc)
+}
+
+@overflow(wrap)
+fn medium(src: u32, length: u32, seed: u64) -> u64 needs { std.Unsafe } {
+    let hash = length.to_u64() * P64_1
+    let end = src + length
+    if length <= 128 {
+        let i = (length - 1) / 32
+        loop {
+            let k = i.to_u64() * 4
+            hash += mix(src + i * 16, KEYS[k], KEYS[k + 1], seed) + mix(end - i * 16 - 16, KEYS[k + 2], KEYS[k + 3], seed)
+            if i == 0 { return avalanche(hash) }
+            i -= 1
+        }
+    }
+    for i in 0..8 { hash += mix(src + i.to_u32() * 16, KEYS[i * 2], KEYS[i * 2 + 1], seed) }
+    hash = avalanche(hash)
+    for i in 0..(length / 16 - 8).to_u64() {
+        hash += mix(src + i.to_u32() * 16 + 128, LATE[i * 2], LATE[i * 2 + 1], seed)
+    }
+    avalanche(hash + mix(end - 16, 0x7378d9c97e9fc831, 0xebd33483acc5ea64, seed))
+}
+
+@overflow(wrap)
+fn short128(out: u32, src: u32, length: u32, seed: u64) -> u64 needs { std.Unsafe } {
+    if length > 16 { return medium128(out, src, length, seed) }
+    let size = length.to_u64()
+    if length > 8 {
+        let first = u64_at(src)
+        let end = u64_at(src + length - 8)
+        let x = (0x59973f0033362349 - seed) ^ first ^ end
+        let y = (0xc202797692d63d58 + seed) ^ end
+        let high = upper(x, P64_1) + y + (y & 0xffffffff) * (P32_2 - 1)
+        let low = (x * P64_1 + ((size - 1) << 54)) ^ high.swap_bytes()
+        put(out, avalanche(upper(low, P64_2) + high * P64_2))
+        return avalanche(low * P64_2)
+    }
+    if length >= 4 {
+        let words = u32_at(src) | (u32_at(src + length - 4) << 32)
+        let x = (0xc4f023344dc994ac + spread(seed)) ^ words
+        let times = P64_1 + (size << 2)
+        let low = x * times
+        let high = upper(x, times) + (low << 1)
+        low = low ^ (high >> 3)
+        low = (low ^ (low >> 35)) * MX2
+        put(out, avalanche(high))
+        return low ^ (low >> 28)
+    }
+    if length > 0 {
+        let x = bytes(src, length)
+        put(out, avalanche64((0x302c208b - seed) ^ x.to_u32().swap_bytes().rotate_left(13).to_u64()))
+        return avalanche64((0x87275a9b + seed) ^ x)
+    }
+    put(out, avalanche64(seed ^ 0x9655d30bd1a77d49))
+    avalanche64(seed ^ 0x682e908a3037f8b4)
+}
+
+@overflow(wrap)
+fn medium128(out: u32, src: u32, length: u32, seed: u64) -> u64 needs { std.Unsafe } {
+    let size = length.to_u64()
+    let a = size * P64_1
+    let b: u64 = 0
+    let end = src + length
+    if length <= 128 {
+        let i = (length - 1) / 32 + 1
+        while i > 0 {
+            i -= 1
+            let k = i.to_u64() * 4
+            pair(mut a, mut b, src + i * 16, end - i * 16 - 16, [KEYS[k], KEYS[k + 1], KEYS[k + 2], KEYS[k + 3]], seed)
+        }
+    } else {
+        for i in 0..4 {
+            let at = src + i.to_u32() * 32
+            let k = i * 4
+            pair(mut a, mut b, at, at + 16, [KEYS[k], KEYS[k + 1], KEYS[k + 2], KEYS[k + 3]], seed)
+        }
+        a = avalanche(a)
+        b = avalanche(b)
+        for i in 0..(length / 32 - 4).to_u64() {
+            let at = src + i.to_u32() * 32 + 128
+            let k = i * 4
+            pair(mut a, mut b, at, at + 16, [LATE[k], LATE[k + 1], LATE[k + 2], LATE[k + 3]], seed)
+        }
+        pair(mut a, mut b, end - 16, end - 32, [0x4f0bc7c7bbdcf93f, 0x59b4cd4be0518a1d, 0x7378d9c97e9fc831, 0xebd33483acc5ea64], 0 - seed)
+    }
+    put(out, 0 - avalanche(a * P64_1 + b * P64_4 + (size - seed) * P64_2))
+    avalanche(a + b)
+}
+
+@overflow(wrap)
+fn pair(mut a: u64, mut b: u64, one: u32, two: u32, key: [u64; 4], seed: u64) needs { std.Unsafe } {
+    let sum = u64_at(two) + u64_at(two + 8)
+    b = (b + mix(two, key[2], key[3], seed)) ^ (u64_at(one) + u64_at(one + 8))
+    a = (a + mix(one, key[0], key[1], seed)) ^ sum
+}
+
+@inline(always)
+@overflow(wrap)
+fn mix(at: u32, one: u64, two: u64, seed: u64) -> u64 needs { std.Unsafe } {
+    fold(u64_at(at) ^ (one + seed), u64_at(at + 8) ^ (two - seed))
+}
+
+/// 1 to 3 bytes & their count, in one word.
+@overflow(wrap)
+fn bytes(src: u32, length: u32) -> u64 needs { std.Unsafe } {
+    u8_at(src + length - 1) | (length.to_u64() << 8) | (u8_at(src) << 16) | (u8_at(src + length / 2) << 24)
+}
+
+@overflow(wrap)
+fn spread(seed: u64) -> u64 { seed ^ ((seed & 0xffffffff).to_u32().swap_bytes().to_u64() << 32) }
+
+@inline(always)
+@overflow(wrap)
+pub fn avalanche(x: u64) -> u64 {
+    let y = (x ^ (x >> 37)) * MX1
+    y ^ (y >> 32)
+}
+
+/// Both halves of the 128-bit product, XORed. This way needs no call to `__multi3`.
+@inline(always)
+@overflow(wrap)
+pub fn fold(a: u64, b: u64) -> u64 {
+    let low = (a & 0xffffffff) * (b & 0xffffffff)
+    let one = (a >> 32) * (b & 0xffffffff)
+    let two = (a & 0xffffffff) * (b >> 32) + (low >> 32) + (one & 0xffffffff)
+    ((a >> 32) * (b >> 32) + (one >> 32) + (two >> 32)) ^ ((two << 32) | (low & 0xffffffff))
+}
+
+@inline(always)
+@overflow(wrap)
+fn upper(a: u64, b: u64) -> u64 { fold(a, b) ^ (a * b) }

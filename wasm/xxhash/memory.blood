@@ -1,0 +1,61 @@
+namespace xxhash
+
+@inline(always)
+pub fn u8_at(at: u32) -> u64 needs { std.Unsafe } {
+    let p: std.ffi.Ptr<u8> = std.ffi.Ptr.from_raw(at.to_u64())
+    p.read().to_u64()
+}
+
+@inline(always)
+pub fn u32_at(at: u32) -> u64 needs { std.Unsafe } {
+    let p: std.ffi.Ptr<u32> = std.ffi.Ptr.from_raw(at.to_u64())
+    p.read().to_u64()
+}
+
+@inline(always)
+pub fn u64_at(at: u32) -> u64 needs { std.Unsafe } {
+    let p: std.ffi.Ptr<u64> = std.ffi.Ptr.from_raw(at.to_u64())
+    p.read()
+}
+
+/// Reading all words at once costs one null check, not one for each word.
+@inline(always)
+pub fn four(at: u32) -> [u64; 4] needs { std.Unsafe } {
+    let p: std.ffi.Ptr<[u64; 4]> = std.ffi.Ptr.from_raw(at.to_u64())
+    p.read()
+}
+
+@inline(always)
+pub fn eight(at: u32) -> [u64; 8] needs { std.Unsafe } {
+    let p: std.ffi.Ptr<[u64; 8]> = std.ffi.Ptr.from_raw(at.to_u64())
+    p.read()
+}
+
+@inline(always)
+pub fn put(at: u32, value: u64) needs { std.Unsafe } {
+    let p: std.ffi.MutPtr<u64> = std.ffi.MutPtr.from_raw(at.to_u64())
+    p.write(value)
+}
+
+@inline(always)
+pub fn put_four(at: u32, words: [u64; 4]) needs { std.Unsafe } {
+    let p: std.ffi.MutPtr<[u64; 4]> = std.ffi.MutPtr.from_raw(at.to_u64())
+    p.write(words)
+}
+
+@inline(always)
+pub fn put_eight(at: u32, words: [u64; 8]) needs { std.Unsafe } {
+    let p: std.ffi.MutPtr<[u64; 8]> = std.ffi.MutPtr.from_raw(at.to_u64())
+    p.write(words)
+}
+
+pub fn copy(to: u32, from: u32, length: u32) needs { std.Unsafe } {
+    let i: u32 = 0
+    while length - i >= 64 { put_eight(to + i, eight(from + i)); i += 64 }
+    while length - i >= 8 { put(to + i, u64_at(from + i)); i += 8 }
+    while i < length {
+        let p: std.ffi.MutPtr<u8> = std.ffi.MutPtr.from_raw((to + i).to_u64())
+        p.write(u8_at(from + i).to_u8())
+        i += 1
+    }
+}

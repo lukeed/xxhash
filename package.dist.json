@@ -1,0 +1,35 @@
+{
+  "name": "@lukeed/xxhash",
+  "version": "0.0.0",
+  "description": "Fast XXH3 & XXH64 hashing in WebAssembly, for browsers and edge runtimes.",
+  "type": "module",
+  "sideEffects": false,
+  "license": "MIT",
+  "repository": "lukeed/xxhash",
+  "author": {
+    "name": "Luke Edwards",
+    "email": "luke.edwards05@gmail.com",
+    "url": "https://lukeed.com"
+  },
+  "exports": {
+    ".": {
+      "types": "./xxhash.d.ts",
+      "default": "./xxhash.js"
+    },
+    "./xxhash.wasm": {
+      "types": "./wasm.d.ts",
+      "default": "./xxhash.wasm"
+    },
+    "./package.json": "./package.json"
+  },
+  "keywords": ["checksum", "hash", "wasm", "xxh3", "xxh64", "xxhash"],
+  "imports": {
+    "#xxhash": {
+      "workerd": "./xxhash.source.js",
+      "bun": "./xxhash.file.js",
+      "deno": "./xxhash.node.js",
+      "node": "./xxhash.node.js",
+      "default": "./xxhash.fetch.js"
+    }
+  }
+}

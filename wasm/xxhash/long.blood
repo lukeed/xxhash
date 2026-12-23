@@ -1,0 +1,160 @@
+namespace xxhash
+
+/// The secret, as little-endian words.
+const WORDS: [u64; 24] = [
+    0xbe4ba423396cfeb8, 0x1cad21f72c81017c, 0xdb979083e96dd4de, 0x1f67b3b7a4a44072,
+    0x78e5c0cc4ee679cb, 0x2172ffcc7dd05a82, 0x8e2443f7744608b8, 0x4c263a81e69035e0,
+    0xcb00c391bb52283c, 0xa32e531b8b65d088, 0x4ef90da297486471, 0xd8acdea946ef1938,
+    0x3f349ce33f76faa8, 0x1d4f0bc7c7bbdcf9, 0x3159b4cd4be0518a, 0x647378d9c97e9fc8,
+    0xc3ebd33483acc5ea, 0xeb6313faffa081c5, 0x49daf0b751dd0d17, 0x9e68d429265516d3,
+    0xfca1477d58be162b, 0xce31d07ad1b8f88f, 0x280416958f3acb45, 0x7e404bbbcafbd7af,
+]
+
+/// Hashes more than 240 bytes. `state` is only scratch space here.
+@overflow(wrap)
+pub fn long(state: u32, src: u32, length: u32, seed: u64) needs { std.Unsafe } {
+    derive(state, seed)
+    begin(state + SCRATCH)
+    let _ = stripes3(state + SCRATCH, state + SECRET, src, (length - 1) / 64, 0)
+    last(state + SCRATCH, src + length - 64, state + SECRET + 121)
+}
+
+@export("xxh3_start")
+@overflow(wrap)
+pub fn xxh3_start(state: u32, seed: u64) {
+    provide { std.Unsafe } {
+        derive(state, seed)
+        begin(state + LANES)
+        put(state + TOTAL, 0)
+        put(state + SEED, seed)
+        put_small(state + FILL, 0)
+        put_small(state + STRIPE, 0)
+    }
+}
+
+/// Stripes are only mixed when more data follows, because the last 64 bytes are special.
+@export("xxh3_update")
+@overflow(wrap)
+pub fn xxh3_update(state: u32, src: u32, length: u32) {
+    provide { std.Unsafe } {
+        let fill = small(state + FILL)
+        put(state + TOTAL, u64_at(state + TOTAL) + length.to_u64())
+        if fill + length <= 256 {
+            copy(state + BUFFER + fill, src, length)
+            put_small(state + FILL, fill + length)
+            return
+        }
+        let at: u32 = 0
+        let stripe = small(state + STRIPE)
+        if fill > 0 {
+            at = 256 - fill
+            copy(state + BUFFER + fill, src, at)
+            stripe = stripes3(state + LANES, state + SECRET, state + BUFFER, 4, stripe)
+            put_eight(state + TAIL, eight(state + BUFFER + 192))
+        }
+        let count = (length - at - 1) / 64
+        if count > 0 {
+            stripe = stripes3(state + LANES, state + SECRET, src + at, count, stripe)
+            at += count * 64
+            put_eight(state + TAIL, eight(src + at - 64))
+        }
+        copy(state + BUFFER, src + at, length - at)
+        put_small(state + FILL, length - at)
+        put_small(state + STRIPE, stripe)
+    }
+}
+
+/// Leaves the final lanes in `SCRATCH`, so that more data can follow.
+@overflow(wrap)
+pub fn close(state: u32) needs { std.Unsafe } {
+    let fill = small(state + FILL)
+    put_eight(state + SCRATCH, eight(state + LANES))
+    let _ = stripes3(state + SCRATCH, state + SECRET, state + BUFFER, (fill - 1) / 64, small(state + STRIPE))
+    last(state + SCRATCH, state + BUFFER + fill - 64, state + SECRET + 121)
+}
+
+@overflow(wrap)
+fn derive(state: u32, seed: u64) needs { std.Unsafe } {
+    for i in 0..3 {
+        let w = i * 8
+        put_eight(state + SECRET + (w * 8).to_u32(), [
+            WORDS[w] + seed, WORDS[w + 1] - seed, WORDS[w + 2] + seed, WORDS[w + 3] - seed,
+            WORDS[w + 4] + seed, WORDS[w + 5] - seed, WORDS[w + 6] + seed, WORDS[w + 7] - seed,
+        ])
+    }
+}
+
+@overflow(wrap)
+fn begin(lanes: u32) needs { std.Unsafe } {
+    put_eight(lanes, [P32_3, P64_1, P64_2, P64_3, P64_4, P32_2, P64_5, P32_1])
+}
+
+@inline(always)
+@overflow(wrap)
+fn cross(x: u64) -> u64 { (x & 0xffffffff) * (x >> 32) }
+
+/// Mixes `count` stripes of 64 bytes. `from` is the stripe's place in its block of 16.
+@overflow(wrap)
+fn stripes3(lanes: u32, secret: u32, src: u32, count: u32, from: u32) -> u32 needs { std.Unsafe } {
+    let start = eight(lanes)
+    let scramble = eight(secret + 128)
+    let a = start[0]
+    let b = start[1]
+    let c = start[2]
+    let d = start[3]
+    let e = start[4]
+    let f = start[5]
+    let g = start[6]
+    let h = start[7]
+    let at = src
+    let end = src + count * 64
+    let key = secret + from * 8
+    while at < end {
+        let v = eight(at)
+        let k = eight(key)
+        a = a + v[1] + cross(v[0] ^ k[0])
+        b = b + v[0] + cross(v[1] ^ k[1])
+        c = c + v[3] + cross(v[2] ^ k[2])
+        d = d + v[2] + cross(v[3] ^ k[3])
+        e = e + v[5] + cross(v[4] ^ k[4])
+        f = f + v[4] + cross(v[5] ^ k[5])
+        g = g + v[7] + cross(v[6] ^ k[6])
+        h = h + v[6] + cross(v[7] ^ k[7])
+        at += 64
+        key += 8
+        if key == secret + 128 {
+            key = secret
+            a = (a ^ (a >> 47) ^ scramble[0]) * P32_1
+            b = (b ^ (b >> 47) ^ scramble[1]) * P32_1
+            c = (c ^ (c >> 47) ^ scramble[2]) * P32_1
+            d = (d ^ (d >> 47) ^ scramble[3]) * P32_1
+            e = (e ^ (e >> 47) ^ scramble[4]) * P32_1
+            f = (f ^ (f >> 47) ^ scramble[5]) * P32_1
+            g = (g ^ (g >> 47) ^ scramble[6]) * P32_1
+            h = (h ^ (h >> 47) ^ scramble[7]) * P32_1
+        }
+    }
+    put_eight(lanes, [a, b, c, d, e, f, g, h])
+    (key - secret) / 8
+}
+
+@overflow(wrap)
+fn last(lanes: u32, src: u32, key: u32) needs { std.Unsafe } {
+    let v = eight(src)
+    let k = eight(key)
+    let old = eight(lanes)
+    put_eight(lanes, [
+        old[0] + v[1] + cross(v[0] ^ k[0]), old[1] + v[0] + cross(v[1] ^ k[1]),
+        old[2] + v[3] + cross(v[2] ^ k[2]), old[3] + v[2] + cross(v[3] ^ k[3]),
+        old[4] + v[5] + cross(v[4] ^ k[4]), old[5] + v[4] + cross(v[5] ^ k[5]),
+        old[6] + v[7] + cross(v[6] ^ k[6]), old[7] + v[6] + cross(v[7] ^ k[7]),
+    ])
+}
+
+@overflow(wrap)
+pub fn finish(lanes: u32, key: u32, start: u64) -> u64 needs { std.Unsafe } {
+    let v = eight(lanes)
+    let k = eight(key)
+    avalanche(start + fold(v[0] ^ k[0], v[1] ^ k[1]) + fold(v[2] ^ k[2], v[3] ^ k[3])
+        + fold(v[4] ^ k[4], v[5] ^ k[5]) + fold(v[6] ^ k[6], v[7] ^ k[7]))
+}

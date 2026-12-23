@@ -1,0 +1,18 @@
+namespace xxhash
+
+pub const P32_1: u64 = 0x9e3779b1
+pub const P32_2: u64 = 0x85ebca77
+pub const P32_3: u64 = 0xc2b2ae3d
+pub const P64_1: u64 = 0x9e3779b185ebca87
+pub const P64_2: u64 = 0xc2b2ae3d27d4eb4f
+pub const P64_3: u64 = 0x165667b19e3779f9
+pub const P64_4: u64 = 0x85ebca77c2b2ae63
+pub const P64_5: u64 = 0x27d4eb2f165667c5
+
+@inline(always)
+@overflow(wrap)
+pub fn avalanche64(x: u64) -> u64 {
+    let a = (x ^ (x >> 33)) * P64_2
+    let b = (a ^ (a >> 29)) * P64_3
+    b ^ (b >> 32)
+}

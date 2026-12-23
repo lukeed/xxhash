@@ -1,0 +1,26 @@
+namespace xxhash
+
+/// The host keeps the state. Each constant is a byte offset in it.
+pub const LANES: u32 = 0
+pub const SECRET: u32 = 64
+/// The 64 bytes before `BUFFER`, so that a stripe can start in one & end in the other.
+pub const TAIL: u32 = 256
+pub const BUFFER: u32 = 320
+pub const SCRATCH: u32 = 576
+pub const TOTAL: u32 = 640
+pub const SEED: u32 = 648
+pub const FILL: u32 = 656
+pub const STRIPE: u32 = 660
+pub const SIZE: u32 = 664
+
+@export("size")
+pub fn size() -> u32 { SIZE }
+
+@inline(always)
+pub fn small(at: u32) -> u32 needs { std.Unsafe } { u32_at(at).to_u32() }
+
+@inline(always)
+pub fn put_small(at: u32, value: u32) needs { std.Unsafe } {
+    let p: std.ffi.MutPtr<u32> = std.ffi.MutPtr.from_raw(at.to_u64())
+    p.write(value)
+}
