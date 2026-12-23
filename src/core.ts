@@ -45,8 +45,7 @@ export class Core {
     let instance = new WebAssembly.Instance(module);
     this.#wasm = instance.exports as Exports;
     this.#size = this.#wasm.size();
-    this.#once =
-      this.#wasm.blood_alloc(this.#size * 2 + BUFFER, 16) >>> 0;
+    this.#once = this.#wasm.blood_alloc(this.#size * 2 + BUFFER, 16) >>> 0;
     if (!this.#once) throw new RangeError("Out of WebAssembly memory");
     this.#state = this.#once + this.#size;
     this.#buffer = this.#state + this.#size;

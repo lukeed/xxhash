@@ -30,7 +30,7 @@ test("gets the same hash in parts", () => {
       let max = 1 + next([10, 300, 70_000][n % 3]!);
       let seed = n % 2 ? 0n : BigInt(next(1e9));
       let hasher = xxhash.hasher(kind, seed);
-      for (let at = 0; at < size; ) {
+      for (let at = 0; at < size;) {
         let part = Math.min(next(max + 1), size - at);
         hasher.update(data.subarray(at, at + part));
         at += part || 1;
