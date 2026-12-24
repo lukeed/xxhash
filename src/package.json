@@ -1,6 +1,6 @@
 {
   "name": "@lukeed/xxhash",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Fast XXH3 & XXH64 hashing in WebAssembly, for browsers and edge runtimes.",
   "type": "module",
   "sideEffects": false,
