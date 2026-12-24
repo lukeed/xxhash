@@ -7,8 +7,8 @@ const NAME = "@lukeed/xxhash";
 const SIZES = ["8 B", "64 B", "1 KB", "64 KB", "1 MB"];
 const LENGTHS = ["24", "1000", "21845", "21846", "100000", "1000000"];
 const KINDS = {
-  xxh64: { title: "XXH64", sizes: SIZES },
-  xxh3: { title: "XXH3", sizes: SIZES },
+  xxh64: { title: "XXH64 of bytes", sizes: SIZES },
+  xxh3: { title: "XXH3 of bytes", sizes: SIZES },
   "ascii text64": { title: "XXH64 of an ASCII string", sizes: LENGTHS },
   "ascii text3": { title: "XXH3 of an ASCII string", sizes: LENGTHS },
   "mixed text64": { title: "XXH64 of a mixed string", sizes: LENGTHS },
@@ -40,6 +40,8 @@ let lines = [
     .join(", ")}`,
   "",
   "Times are medians for one hash, and lower is better. ⚙️ marks native code.",
+  "",
+  "In JavaScript, bytes are a `Uint8Array`. A `Buffer` takes the same time in Node.",
 ];
 for (let name of Object.keys(runs))
   if (!NATIVE.includes(name)) lines.push("", `## ${name}`, ...speed([name]));

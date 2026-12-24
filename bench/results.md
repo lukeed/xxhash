@@ -8,9 +8,11 @@ Made by `bun run all`. Don't edit this file. The [readme](readme.md) explains th
 
 Times are medians for one hash, and lower is better. ⚙️ marks native code.
 
+In JavaScript, bytes are a `Uint8Array`. A `Buffer` takes the same time in Node.
+
 ## Node
 
-### XXH64
+### XXH64 of bytes
 
 | Library            | Type            |         8 B |        64 B |        1 KB |      64 KB |        1 MB |
 | ------------------ | --------------- | ----------: | ----------: | ----------: | ---------: | ----------: |
@@ -21,7 +23,7 @@ Times are medians for one hash, and lower is better. ⚙️ marks native code.
 | xxhash-addon       | ⚙️ Native addon |     34.0 ns |     37.2 ns |     74.5 ns |     2.7 µs |     41.5 µs |
 | xxhashjs           | JS              |      9.6 µs |     10.3 µs |     15.8 µs |     388 µs |     6071 µs |
 
-### XXH3
+### XXH3 of bytes
 
 | Library            | Type            |         8 B |        64 B |        1 KB |      64 KB |        1 MB |
 | ------------------ | --------------- | ----------: | ----------: | ----------: | ---------: | ----------: |
@@ -70,7 +72,7 @@ Times are medians for one hash, and lower is better. ⚙️ marks native code.
 
 ## Bun
 
-### XXH64
+### XXH64 of bytes
 
 | Library            | Type            |         8 B |        64 B |        1 KB |      64 KB |        1 MB |
 | ------------------ | --------------- | ----------: | ----------: | ----------: | ---------: | ----------: |
@@ -82,7 +84,7 @@ Times are medians for one hash, and lower is better. ⚙️ marks native code.
 | Bun.hash           | ⚙️ Built in     |     10.8 ns |     15.4 ns |     53.6 ns |     2.6 µs |     40.5 µs |
 | xxhashjs           | JS              |      8.4 µs |      8.9 µs |     12.7 µs |     270 µs |     4240 µs |
 
-### XXH3
+### XXH3 of bytes
 
 | Library            | Type            |         8 B |        64 B |       1 KB |      64 KB |        1 MB |
 | ------------------ | --------------- | ----------: | ----------: | ---------: | ---------: | ----------: |
@@ -136,7 +138,7 @@ Times are medians for one hash, and lower is better. ⚙️ marks native code.
 
 ## Chromium
 
-### XXH64
+### XXH64 of bytes
 
 | Library            | Type     |         8 B |        64 B |        1 KB |      64 KB |        1 MB |
 | ------------------ | -------- | ----------: | ----------: | ----------: | ---------: | ----------: |
@@ -145,7 +147,7 @@ Times are medians for one hash, and lower is better. ⚙️ marks native code.
 | hash-wasm          | Wasm     |      178 ns |      181 ns |      231 ns |     3.7 µs |     56.3 µs |
 | xxhashjs           | JS       |      8.1 µs |      9.2 µs |     19.8 µs |     738 µs |    11700 µs |
 
-### XXH3
+### XXH3 of bytes
 
 | Library            | Type     |         8 B |        64 B |        1 KB |      64 KB |        1 MB |
 | ------------------ | -------- | ----------: | ----------: | ----------: | ---------: | ----------: |
@@ -184,14 +186,14 @@ Times are medians for one hash, and lower is better. ⚙️ marks native code.
 
 ## workerd
 
-### XXH64
+### XXH64 of bytes
 
 | Library            | Type     |         8 B |        64 B |        1 KB |      64 KB |        1 MB |
 | ------------------ | -------- | ----------: | ----------: | ----------: | ---------: | ----------: |
 | **@lukeed/xxhash** | **Wasm** | **16.5 ns** | **23.0 ns** | **79.3 ns** | **3.9 µs** | **61.8 µs** |
 | xxhashjs           | JS       |      7.6 µs |      8.1 µs |     13.7 µs |     378 µs |     5949 µs |
 
-### XXH3
+### XXH3 of bytes
 
 | Library            | Type     |         8 B |        64 B |       1 KB |      64 KB |        1 MB |
 | ------------------ | -------- | ----------: | ----------: | ---------: | ---------: | ----------: |
@@ -225,7 +227,7 @@ Times are medians for one hash, and lower is better. ⚙️ marks native code.
 
 Native code, next to `@lukeed/xxhash` in Node.
 
-### XXH64
+### XXH64 of bytes
 
 | Library                   | Type      |         8 B |        64 B |        1 KB |      64 KB |        1 MB |
 | ------------------------- | --------- | ----------: | ----------: | ----------: | ---------: | ----------: |
@@ -236,7 +238,7 @@ Native code, next to `@lukeed/xxhash` in Node.
 | twox-hash — Rust          | ⚙️ Native |      2.3 ns |      7.6 ns |     43.9 ns |     2.5 µs |     40.5 µs |
 | cespare/xxhash — Go       | ⚙️ Native |      3.3 ns |      7.9 ns |     44.9 ns |     2.6 µs |     41.2 µs |
 
-### XXH3
+### XXH3 of bytes
 
 | Library                   | Type      |         8 B |        64 B |        1 KB |      64 KB |        1 MB |
 | ------------------------- | --------- | ----------: | ----------: | ----------: | ---------: | ----------: |
