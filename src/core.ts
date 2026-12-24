@@ -99,9 +99,17 @@ export class Core {
   update(kind: Kind, data: Uint8Array | string, state = this.#state) {
     let length = this.#write(data);
     if (length >= 0) return this.#add(kind, state, length);
-    let bytes = typeof data === "string" ? encoder.encode(data) : data;
-    for (let at = 0; at < bytes.length; at += BUFFER) {
-      let part = bytes.subarray(at, at + BUFFER);
+    if (typeof data === "string") {
+      let to = this.#memory.subarray(this.#buffer, this.#buffer + BUFFER);
+      while (data) {
+        let { read, written } = encoder.encodeInto(data, to);
+        this.#add(kind, state, written);
+        data = data.slice(read);
+      }
+      return;
+    }
+    for (let at = 0; at < data.length; at += BUFFER) {
+      let part = data.subarray(at, at + BUFFER);
       this.#memory.set(part, this.#buffer);
       this.#add(kind, state, part.length);
     }

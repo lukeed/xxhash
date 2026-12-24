@@ -64,6 +64,22 @@ test("hashes strings as UTF-8", () => {
     }
 });
 
+test("hashes long strings of mixed characters", () => {
+  let next = seeded(4);
+  let pieces = ["a", "é", "日", "🎉", "\ud83c", "\udf89"];
+  for (let n = 0; n < 300; n++) {
+    let text = "";
+    while (text.length < 70_000)
+      text += pieces[next(pieces.length)]!.repeat(1 + next(9000));
+    let bytes = new TextEncoder().encode(text);
+    expect(xxhash.xxh3(text)).toBe(native.xxh64(bytes));
+    let hasher = xxhash.hasher("xxh64").update("a").update(text);
+    expect(hasher.finish()).toBe(
+      native64(Buffer.concat([Buffer.from("a"), bytes])),
+    );
+  }
+});
+
 test("keeps many hashers apart", () => {
   let next = seeded(3);
   let all = Array.from({ length: 12 }, (_, n) => ({
