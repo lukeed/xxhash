@@ -81,22 +81,24 @@ export async function run(input: Input): Promise<Row[]> {
       }
     }
   let ascii = new TextDecoder().decode(data.map((byte) => byte & 127));
-  for (let kind of ["text64", "text3"] as const)
-    for (let { library, [kind]: hash } of libraries) {
-      if (!hash) continue;
-      for (let length of LENGTHS) {
-        let count = Math.min(4096, Math.floor(ascii.length / length));
-        let texts = Array.from({ length: count }, (_, n) =>
-          ascii.slice(n * length, (n + 1) * length),
-        );
-        let ms = await time(now, () => {
-          for (let text of texts) hash(text);
-        });
-        let digest = hex(hash(texts[count - 1]));
-        let task = `${kind} ${length}`;
-        rows.push({ library, task, ns: (ms * 1e6) / count, digest });
+  let mixed = ascii.replace(/(.{12}).{4}/gs, "$1é漢😀");
+  for (let [group, source] of Object.entries({ ascii, mixed }))
+    for (let kind of ["text64", "text3"] as const)
+      for (let { library, [kind]: hash } of libraries) {
+        if (!hash) continue;
+        for (let length of LENGTHS) {
+          let count = Math.min(4096, Math.floor(source.length / length));
+          let texts = Array.from({ length: count }, (_, n) =>
+            source.slice(n * length, (n + 1) * length).toWellFormed(),
+          );
+          let ms = await time(now, () => {
+            for (let text of texts) hash(text);
+          });
+          let digest = hex(hash(texts[count - 1]));
+          let task = `${group} ${kind} ${length}`;
+          rows.push({ library, task, ns: (ms * 1e6) / count, digest });
+        }
       }
-    }
   return rows;
 }
 

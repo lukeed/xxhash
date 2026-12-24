@@ -29,7 +29,7 @@ bun run report  # write results.md
 
 One XXH64 or XXH3 hash with 64-bit output & no seed, for inputs of 8 B, 64 B, 1 KB, 64 KB & 1 MB. The input is 1 MB of JavaScript from one pinned npm package, cut into slices.
 
-Strings are separate, from 24 to 1,000,000 ASCII characters. 21,845 & 21,846 are there because `@lukeed/xxhash` has a 64 KB buffer, and a character can take 3 bytes. Past that, it fills the buffer more than once.
+Strings are separate, from 24 to 1,000,000 characters. They're ASCII or mixed, where 4 of every 16 characters are `é漢😀`. An emoji counts as 2. 21,845 & 21,846 are there because `@lukeed/xxhash` has a 64 KB buffer, and a character can take 3 bytes. Past that, it fills the buffer more than once.
 
 ## How
 

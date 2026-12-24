@@ -9,8 +9,10 @@ const LENGTHS = ["24", "1000", "21845", "21846", "100000", "1000000"];
 const KINDS = {
   xxh64: { title: "XXH64", sizes: SIZES },
   xxh3: { title: "XXH3", sizes: SIZES },
-  text64: { title: "XXH64 of an ASCII string", sizes: LENGTHS },
-  text3: { title: "XXH3 of an ASCII string", sizes: LENGTHS },
+  "ascii text64": { title: "XXH64 of an ASCII string", sizes: LENGTHS },
+  "ascii text3": { title: "XXH3 of an ASCII string", sizes: LENGTHS },
+  "mixed text64": { title: "XXH64 of a mixed string", sizes: LENGTHS },
+  "mixed text3": { title: "XXH3 of a mixed string", sizes: LENGTHS },
 };
 const NATIVE = ["Blood", "Zig", "Rust", "Go"];
 const TYPES: Record<string, string> = {
