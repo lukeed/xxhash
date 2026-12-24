@@ -21,6 +21,7 @@ export type Bytes = Uint8Array<ArrayBuffer>;
 export type Owner = { save(state: Bytes): void };
 
 const BUFFER = 64 * 1024;
+const CHARS = Math.floor(BUFFER / 3);
 const HIGH = 576;
 const TINY = 24;
 
@@ -101,10 +102,12 @@ export class Core {
     if (length >= 0) return this.#add(kind, state, length);
     if (typeof data === "string") {
       let to = this.#memory.subarray(this.#buffer, this.#buffer + BUFFER);
-      while (data) {
-        let { read, written } = encoder.encodeInto(data, to);
+      for (let at = 0, end; at < data.length; at = end) {
+        end = Math.min(at + CHARS, data.length);
+        let split = (data.charCodeAt(end - 1) & 0xfc00) === 0xd800;
+        if (split && end < data.length) end--;
+        let { written } = encoder.encodeInto(data.slice(at, end), to);
         this.#add(kind, state, written);
-        data = data.slice(read);
       }
       return;
     }
@@ -154,7 +157,7 @@ export class Core {
       else for (let i = 0; i < length; i++) memory[to + i] = data[i]!;
       return length;
     }
-    if (length > BUFFER / 3) return -1;
+    if (length > CHARS) return -1;
     if (length <= TINY) {
       let i = 0;
       for (; i < length; i++) {

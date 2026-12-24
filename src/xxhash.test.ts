@@ -80,6 +80,14 @@ test("hashes long strings of mixed characters", () => {
   }
 });
 
+test("keeps a character whole between parts of a long string", () => {
+  for (let size = 21_840; size < 21_850; size++) {
+    let text = "a".repeat(size) + "🎉".repeat(30_000);
+    let bytes = new TextEncoder().encode(text);
+    expect(xxhash.xxh3(text)).toBe(native.xxh64(bytes));
+  }
+});
+
 test("keeps many hashers apart", () => {
   let next = seeded(3);
   let all = Array.from({ length: 12 }, (_, n) => ({
