@@ -14,7 +14,15 @@ export type Row = {
 
 export type Hash = (data: Data) => bigint | string;
 
-export type Library = { library: string; xxh64?: Hash; xxh3?: Hash };
+export type Text = (text: string) => bigint | string;
+
+export type Library = {
+  library: string;
+  xxh64?: Hash;
+  xxh3?: Hash;
+  text64?: Text;
+  text3?: Text;
+};
 
 export type Input = {
   data: Data;
@@ -31,6 +39,12 @@ const SIZES = {
   "1 MB": 1048576,
 };
 
+/**
+ * One more than 21845 can be over 64 KB in UTF-8, so some libraries change
+ * method.
+ */
+const LENGTHS = [24, 1000, 21845, 21846, 100000, 1000000];
+
 /** Times every library over the same slices. */
 export async function run(input: Input): Promise<Row[]> {
   let { data, extra = [], now = async () => performance.now() } = input;
@@ -40,6 +54,8 @@ export async function run(input: Input): Promise<Row[]> {
       library: "@lukeed/xxhash",
       xxh64: (data) => xxhash.xxh64(data),
       xxh3: (data) => xxhash.xxh3(data),
+      text64: (text) => xxhash.xxh64(text),
+      text3: (text) => xxhash.xxh3(text),
     },
     ...extra,
     {
@@ -61,6 +77,23 @@ export async function run(input: Input): Promise<Row[]> {
         });
         let digest = hex(hash(slices[count - 1]));
         let task = `${kind} ${name}`;
+        rows.push({ library, task, ns: (ms * 1e6) / count, digest });
+      }
+    }
+  let ascii = new TextDecoder().decode(data.map((byte) => byte & 127));
+  for (let kind of ["text64", "text3"] as const)
+    for (let { library, [kind]: hash } of libraries) {
+      if (!hash) continue;
+      for (let length of LENGTHS) {
+        let count = Math.min(4096, Math.floor(ascii.length / length));
+        let texts = Array.from({ length: count }, (_, n) =>
+          ascii.slice(n * length, (n + 1) * length),
+        );
+        let ms = await time(now, () => {
+          for (let text of texts) hash(text);
+        });
+        let digest = hex(hash(texts[count - 1]));
+        let task = `${kind} ${length}`;
         rows.push({ library, task, ns: (ms * 1e6) / count, digest });
       }
     }

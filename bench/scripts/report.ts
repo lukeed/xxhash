@@ -4,9 +4,24 @@ import type { Result } from "./run";
 
 const ROOT = join(import.meta.dir, "..");
 const NAME = "@lukeed/xxhash";
-const KINDS = { xxh64: "XXH64", xxh3: "XXH3" };
 const SIZES = ["8 B", "64 B", "1 KB", "64 KB", "1 MB"];
+const LENGTHS = ["24", "1000", "21845", "21846", "100000", "1000000"];
+const KINDS = {
+  xxh64: { title: "XXH64", sizes: SIZES },
+  xxh3: { title: "XXH3", sizes: SIZES },
+  text64: { title: "XXH64 of an ASCII string", sizes: LENGTHS },
+  text3: { title: "XXH3 of an ASCII string", sizes: LENGTHS },
+};
 const NATIVE = ["Blood", "Zig", "Rust", "Go"];
+const TYPES: Record<string, string> = {
+  "@lukeed/xxhash": "Wasm",
+  "xxhash-wasm": "Wasm",
+  "hash-wasm": "Wasm",
+  xxhashjs: "JS",
+  "@node-rs/xxhash": "⚙️ Native addon",
+  "xxhash-addon": "⚙️ Native addon",
+  "Bun.hash": "⚙️ Built in",
+};
 
 let { machine, load, versions, runs }: Result = await Bun.file(
   join(ROOT, "out/results.json"),
@@ -22,7 +37,7 @@ let lines = [
     .map((pair) => pair.join(" "))
     .join(", ")}`,
   "",
-  "Times are medians for one hash, and lower is better.",
+  "Times are medians for one hash, and lower is better. ⚙️ marks native code.",
 ];
 for (let name of Object.keys(runs))
   if (!NATIVE.includes(name)) lines.push("", `## ${name}`, ...speed([name]));
@@ -37,18 +52,23 @@ await Bun.write(join(ROOT, "results.md"), `${lines.join("\n")}\n`);
 
 function speed(names: string[], base?: string): string[] {
   let output: string[] = [];
-  for (let [kind, title] of Object.entries(KINDS)) {
+  for (let [kind, { title, sizes }] of Object.entries(KINDS)) {
+    if (base && sizes === LENGTHS) continue;
     output.push("", `### ${title}`, "");
-    output.push(`| Library | ${SIZES.join(" | ")} |`);
-    output.push(`| --- |${" ---: |".repeat(SIZES.length)}`);
-    let add = (label: string, name: string, library: string) => {
-      let times = SIZES.map((size) =>
+    output.push(`| Library | Type | ${sizes.map(label).join(" | ")} |`);
+    output.push(`| --- | --- |${" ---: |".repeat(sizes.length)}`);
+    let add = (title: string, name: string, library: string) => {
+      let times = sizes.map((size) =>
         runs[name].find(
           (row) => row.library === library && row.task === `${kind} ${size}`,
         ),
       );
       if (!times[0]) return;
-      let row = [label, ...times.map((row) => (row ? unit(row.ns) : "—"))];
+      let row = [
+        title,
+        TYPES[library] ?? "⚙️ Native",
+        ...times.map((row) => (row ? unit(row.ns) : "—")),
+      ];
       if (library === NAME) row = row.map((cell) => `**${cell}**`);
       output.push(`| ${row.join(" | ")} |`);
     };
@@ -58,6 +78,10 @@ function speed(names: string[], base?: string): string[] {
         add(base ? `${library} — ${name}` : library, name, library);
   }
   return output;
+}
+
+function label(size: string) {
+  return /B$/.test(size) ? size : `${Number(size).toLocaleString("en")} chars`;
 }
 
 function unit(ns: number): string {

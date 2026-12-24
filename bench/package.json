@@ -10,10 +10,11 @@
     "start": "bun scripts/run.ts"
   },
   "dependencies": {
+    "@node-rs/xxhash": "1.7.8",
     "hash-wasm": "4.13.0",
+    "xxhash-addon": "2.2.0",
     "xxhash-wasm": "1.1.0",
-    "xxhashjs": "0.2.2",
-    "@node-rs/xxhash": "1.7.8"
+    "xxhashjs": "0.2.2"
   },
   "devDependencies": {
     "@types/xxhashjs": "0.2.4",

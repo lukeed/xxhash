@@ -11,7 +11,7 @@ let result = await Bun.build({
     join(ROOT, `js/${name}.ts`),
   ),
   outdir: join(ROOT, "out/js"),
-  external: ["*.wasm", "node:*", "@node-rs/xxhash"],
+  external: ["*.wasm", "node:*", "@node-rs/xxhash", "xxhash-addon"],
 });
 if (!result.success) throw new AggregateError(result.logs);
 await $`cp ../dist/xxhash.wasm out/js/xxhash.wasm`;

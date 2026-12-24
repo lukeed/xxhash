@@ -29,6 +29,8 @@ bun run report  # write results.md
 
 One XXH64 or XXH3 hash with 64-bit output & no seed, for inputs of 8 B, 64 B, 1 KB, 64 KB & 1 MB. The input is 1 MB of JavaScript from one pinned npm package, cut into slices.
 
+Strings are separate, from 24 to 1,000,000 ASCII characters. 21,845 & 21,846 are there because `@lukeed/xxhash` has a 64 KB buffer, and a character can take 3 bytes. Past that, it fills the buffer more than once.
+
 ## How
 
 - Every program hashes the same slices, and the runner checks that they all get the same hash.
@@ -39,7 +41,7 @@ One XXH64 or XXH3 hash with 64-bit output & no seed, for inputs of 8 B, 64 B, 1 
 ## What's compared
 
 - **JavaScript:** [xxhash-wasm](https://github.com/jungomi/xxhash-wasm), [hash-wasm](https://github.com/Daninet/hash-wasm) & [xxhashjs](https://github.com/pierrec/js-xxhash).
-- **Native addon:** [@node-rs/xxhash](https://github.com/napi-rs/node-rs), in Node & Bun.
+- **Native addons:** [@node-rs/xxhash](https://github.com/napi-rs/node-rs) & [xxhash-addon](https://github.com/ktrongnhan/xxhash-addon), in Node & Bun.
 - **`Bun.hash`:** what Bun has built in.
 - **C:** the official [xxHash](https://github.com/Cyan4973/xxHash), called from Rust with [xxhash-c](https://crates.io/crates/xxhash-c).
 - **Rust:** [twox-hash](https://github.com/shepmaster/twox-hash).
