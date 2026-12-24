@@ -3,7 +3,7 @@
 Made by `bun run all`. Don't edit this file. The [readme](readme.md) explains the tasks.
 
 - AMD EPYC 9V45 96-Core Processor, 8 CPUs, linux x64
-- Load average: 9.6 at the start, 1.4 at the end
+- Load average: 1.2 at the start, 1.5 at the end
 - Node 26.15.1, Bun 1.5.0, workerd 2026-07-01, Go 1.27.5, Rust 1.100.0, Zig 0.17.1, Blood 0.0.19, Chromium 153.0.8010.12
 
 Times are medians for one hash, and lower is better. ⚙️ marks native code.
@@ -14,59 +14,59 @@ Times are medians for one hash, and lower is better. ⚙️ marks native code.
 
 | Library            | Type            |         8 B |        64 B |        1 KB |      64 KB |        1 MB |
 | ------------------ | --------------- | ----------: | ----------: | ----------: | ---------: | ----------: |
-| **@lukeed/xxhash** | **Wasm**        | **15.9 ns** | **21.6 ns** | **69.8 ns** | **3.3 µs** | **54.6 µs** |
-| xxhash-wasm        | Wasm            |     33.2 ns |     43.5 ns |     98.1 ns |     3.7 µs |     64.8 µs |
-| hash-wasm          | Wasm            |      177 ns |      183 ns |      229 ns |     3.7 µs |     57.5 µs |
-| @node-rs/xxhash    | ⚙️ Native addon |     69.1 ns |     74.6 ns |      111 ns |     2.7 µs |     42.0 µs |
-| xxhash-addon       | ⚙️ Native addon |     34.2 ns |     37.5 ns |     74.6 ns |     2.7 µs |     41.8 µs |
-| xxhashjs           | JS              |      9.6 µs |     10.2 µs |     15.8 µs |     389 µs |     6084 µs |
+| **@lukeed/xxhash** | **Wasm**        | **15.8 ns** | **21.6 ns** | **69.1 ns** | **3.3 µs** | **54.2 µs** |
+| xxhash-wasm        | Wasm            |     33.7 ns |     43.5 ns |     98.2 ns |     3.7 µs |     63.5 µs |
+| hash-wasm          | Wasm            |      178 ns |      184 ns |      231 ns |     3.8 µs |     57.3 µs |
+| @node-rs/xxhash    | ⚙️ Native addon |     69.7 ns |     74.0 ns |      112 ns |     2.7 µs |     41.7 µs |
+| xxhash-addon       | ⚙️ Native addon |     34.0 ns |     37.2 ns |     74.5 ns |     2.7 µs |     41.5 µs |
+| xxhashjs           | JS              |      9.6 µs |     10.3 µs |     15.8 µs |     388 µs |     6071 µs |
 
 ### XXH3
 
 | Library            | Type            |         8 B |        64 B |        1 KB |      64 KB |        1 MB |
 | ------------------ | --------------- | ----------: | ----------: | ----------: | ---------: | ----------: |
-| **@lukeed/xxhash** | **Wasm**        | **17.6 ns** | **31.4 ns** | **98.0 ns** | **3.9 µs** | **62.5 µs** |
-| hash-wasm          | Wasm            |      185 ns |      194 ns |      290 ns |     6.2 µs |     96.4 µs |
-| @node-rs/xxhash    | ⚙️ Native addon |     72.6 ns |     93.6 ns |      452 ns |    22.8 µs |      362 µs |
-| xxhash-addon       | ⚙️ Native addon |     33.0 ns |     33.2 ns |     48.5 ns |     1.2 µs |     17.9 µs |
+| **@lukeed/xxhash** | **Wasm**        | **17.6 ns** | **31.5 ns** | **96.1 ns** | **3.8 µs** | **62.4 µs** |
+| hash-wasm          | Wasm            |      187 ns |      197 ns |      294 ns |     6.2 µs |     95.2 µs |
+| @node-rs/xxhash    | ⚙️ Native addon |     72.4 ns |     94.2 ns |      441 ns |    22.7 µs |      361 µs |
+| xxhash-addon       | ⚙️ Native addon |     32.7 ns |     33.3 ns |     48.7 ns |     1.2 µs |     17.8 µs |
 
 ### XXH64 of an ASCII string
 
 | Library            | Type            |    24 chars | 1,000 chars | 21,845 chars | 21,846 chars | 100,000 chars | 1,000,000 chars |
 | ------------------ | --------------- | ----------: | ----------: | -----------: | -----------: | ------------: | --------------: |
-| **@lukeed/xxhash** | **Wasm**        | **64.7 ns** |  **110 ns** |   **1.3 µs** |   **1.4 µs** |    **5.9 µs** |     **58.7 µs** |
-| xxhash-wasm        | Wasm            |     69.1 ns |      123 ns |       1.4 µs |       1.4 µs |        6.2 µs |         67.4 µs |
-| hash-wasm          | Wasm            |      286 ns |      453 ns |       3.2 µs |       3.1 µs |       11.5 µs |          113 µs |
-| @node-rs/xxhash    | ⚙️ Native addon |      113 ns |      184 ns |       1.7 µs |       1.7 µs |        7.1 µs |         71.6 µs |
-| xxhash-addon       | ⚙️ Native addon |     87.3 ns |      301 ns |       2.7 µs |       3.8 µs |       14.2 µs |          107 µs |
+| **@lukeed/xxhash** | **Wasm**        | **63.2 ns** |  **108 ns** |   **1.3 µs** |   **1.4 µs** |    **5.9 µs** |     **59.1 µs** |
+| xxhash-wasm        | Wasm            |     68.1 ns |      122 ns |       1.4 µs |       1.4 µs |        6.2 µs |         67.1 µs |
+| hash-wasm          | Wasm            |      263 ns |      423 ns |       3.2 µs |       4.4 µs |       15.5 µs |          115 µs |
+| @node-rs/xxhash    | ⚙️ Native addon |      124 ns |      188 ns |       1.7 µs |       1.7 µs |        7.1 µs |         71.7 µs |
+| xxhash-addon       | ⚙️ Native addon |     86.9 ns |      198 ns |       3.4 µs |       3.3 µs |       10.0 µs |          111 µs |
 
 ### XXH3 of an ASCII string
 
 | Library            | Type            |    24 chars | 1,000 chars | 21,845 chars | 21,846 chars | 100,000 chars | 1,000,000 chars |
 | ------------------ | --------------- | ----------: | ----------: | -----------: | -----------: | ------------: | --------------: |
-| **@lukeed/xxhash** | **Wasm**        | **60.6 ns** |  **136 ns** |   **1.5 µs** |   **1.5 µs** |    **6.8 µs** |     **67.3 µs** |
-| hash-wasm          | Wasm            |      257 ns |      456 ns |       4.0 µs |       3.9 µs |       14.5 µs |          137 µs |
-| @node-rs/xxhash    | ⚙️ Native addon |      113 ns |      517 ns |       8.4 µs |       8.4 µs |       37.8 µs |          378 µs |
-| xxhash-addon       | ⚙️ Native addon |     87.7 ns |      156 ns |       2.9 µs |       2.2 µs |       10.5 µs |         89.0 µs |
+| **@lukeed/xxhash** | **Wasm**        | **60.6 ns** |  **137 ns** |   **1.4 µs** |   **1.5 µs** |    **6.8 µs** |     **66.6 µs** |
+| hash-wasm          | Wasm            |      281 ns |      499 ns |       9.4 µs |       7.5 µs |       16.5 µs |          135 µs |
+| @node-rs/xxhash    | ⚙️ Native addon |      116 ns |      510 ns |       8.4 µs |       8.4 µs |       37.8 µs |          378 µs |
+| xxhash-addon       | ⚙️ Native addon |     88.1 ns |      185 ns |       5.1 µs |       2.7 µs |        7.4 µs |         83.2 µs |
 
 ### XXH64 of a mixed string
 
 | Library            | Type            |    24 chars | 1,000 chars | 21,845 chars | 21,846 chars | 100,000 chars | 1,000,000 chars |
 | ------------------ | --------------- | ----------: | ----------: | -----------: | -----------: | ------------: | --------------: |
-| **@lukeed/xxhash** | **Wasm**        | **97.4 ns** |  **539 ns** |  **11.6 µs** |  **12.5 µs** |   **56.1 µs** |      **514 µs** |
-| xxhash-wasm        | Wasm            |     83.2 ns |      539 ns |      11.8 µs |      11.8 µs |       48.5 µs |          491 µs |
-| hash-wasm          | Wasm            |      310 ns |      844 ns |      13.3 µs |      13.2 µs |       57.0 µs |          631 µs |
-| @node-rs/xxhash    | ⚙️ Native addon |      139 ns |      1.3 µs |      28.2 µs |      28.5 µs |        122 µs |         1269 µs |
-| xxhash-addon       | ⚙️ Native addon |      122 ns |      631 ns |      12.6 µs |      12.6 µs |       55.4 µs |          595 µs |
+| **@lukeed/xxhash** | **Wasm**        | **97.1 ns** |  **539 ns** |  **11.6 µs** |  **12.4 µs** |   **56.2 µs** |      **514 µs** |
+| xxhash-wasm        | Wasm            |     81.5 ns |      540 ns |      11.9 µs |      11.9 µs |       48.8 µs |          522 µs |
+| hash-wasm          | Wasm            |      321 ns |      885 ns |      13.3 µs |      13.6 µs |       57.3 µs |          618 µs |
+| @node-rs/xxhash    | ⚙️ Native addon |      153 ns |      1.3 µs |      28.1 µs |      28.4 µs |        123 µs |         1252 µs |
+| xxhash-addon       | ⚙️ Native addon |      118 ns |      767 ns |      12.5 µs |      12.5 µs |       55.4 µs |          586 µs |
 
 ### XXH3 of a mixed string
 
 | Library            | Type            |   24 chars | 1,000 chars | 21,845 chars | 21,846 chars | 100,000 chars | 1,000,000 chars |
 | ------------------ | --------------- | ---------: | ----------: | -----------: | -----------: | ------------: | --------------: |
-| **@lukeed/xxhash** | **Wasm**        | **110 ns** |  **570 ns** |  **12.0 µs** |  **12.7 µs** |   **57.0 µs** |      **527 µs** |
-| hash-wasm          | Wasm            |     312 ns |      944 ns |      14.2 µs |      14.2 µs |       62.0 µs |          649 µs |
-| @node-rs/xxhash    | ⚙️ Native addon |     148 ns |      1.8 µs |      37.1 µs |      37.4 µs |        163 µs |         1659 µs |
-| xxhash-addon       | ⚙️ Native addon |     122 ns |      582 ns |      11.8 µs |      12.1 µs |       52.3 µs |          564 µs |
+| **@lukeed/xxhash** | **Wasm**        | **108 ns** |  **571 ns** |  **11.7 µs** |  **12.7 µs** |   **56.3 µs** |      **525 µs** |
+| hash-wasm          | Wasm            |     332 ns |      952 ns |      18.8 µs |      14.1 µs |       62.0 µs |          661 µs |
+| @node-rs/xxhash    | ⚙️ Native addon |     150 ns |      1.8 µs |      36.7 µs |      37.2 µs |        163 µs |         1632 µs |
+| xxhash-addon       | ⚙️ Native addon |     122 ns |      581 ns |      11.9 µs |      11.9 µs |       52.2 µs |          554 µs |
 
 ## Bun
 
@@ -74,65 +74,65 @@ Times are medians for one hash, and lower is better. ⚙️ marks native code.
 
 | Library            | Type            |         8 B |        64 B |        1 KB |      64 KB |        1 MB |
 | ------------------ | --------------- | ----------: | ----------: | ----------: | ---------: | ----------: |
-| **@lukeed/xxhash** | **Wasm**        | **27.6 ns** | **32.5 ns** | **87.0 ns** | **3.8 µs** | **66.8 µs** |
-| xxhash-wasm        | Wasm            |     14.4 ns |     21.7 ns |     67.1 ns |     3.3 µs |     58.7 µs |
-| hash-wasm          | Wasm            |      189 ns |      204 ns |      229 ns |     3.7 µs |     55.6 µs |
-| @node-rs/xxhash    | ⚙️ Native addon |      116 ns |      121 ns |      160 ns |     2.8 µs |     41.7 µs |
-| xxhash-addon       | ⚙️ Native addon |     64.8 ns |     67.9 ns |      110 ns |     2.7 µs |     41.9 µs |
-| Bun.hash           | ⚙️ Built in     |     10.8 ns |     15.6 ns |     53.7 ns |     2.6 µs |     40.5 µs |
-| xxhashjs           | JS              |      8.4 µs |      9.1 µs |     12.9 µs |     271 µs |     4205 µs |
+| **@lukeed/xxhash** | **Wasm**        | **28.0 ns** | **32.2 ns** | **87.6 ns** | **3.8 µs** | **67.1 µs** |
+| xxhash-wasm        | Wasm            |     13.8 ns |     21.4 ns |     67.6 ns |     3.3 µs |     58.7 µs |
+| hash-wasm          | Wasm            |      189 ns |      196 ns |      229 ns |     3.7 µs |     55.5 µs |
+| @node-rs/xxhash    | ⚙️ Native addon |      116 ns |      121 ns |      159 ns |     2.8 µs |     41.7 µs |
+| xxhash-addon       | ⚙️ Native addon |     63.9 ns |     67.1 ns |      110 ns |     2.7 µs |     41.6 µs |
+| Bun.hash           | ⚙️ Built in     |     10.8 ns |     15.4 ns |     53.6 ns |     2.6 µs |     40.5 µs |
+| xxhashjs           | JS              |      8.4 µs |      8.9 µs |     12.7 µs |     270 µs |     4240 µs |
 
 ### XXH3
 
 | Library            | Type            |         8 B |        64 B |       1 KB |      64 KB |        1 MB |
 | ------------------ | --------------- | ----------: | ----------: | ---------: | ---------: | ----------: |
-| **@lukeed/xxhash** | **Wasm**        | **26.9 ns** | **36.0 ns** | **104 ns** | **4.1 µs** | **66.1 µs** |
-| hash-wasm          | Wasm            |      196 ns |      207 ns |     298 ns |     6.2 µs |     96.1 µs |
-| @node-rs/xxhash    | ⚙️ Native addon |      119 ns |      136 ns |     479 ns |    22.8 µs |      361 µs |
-| xxhash-addon       | ⚙️ Native addon |     64.7 ns |     66.6 ns |    81.3 ns |     1.2 µs |     17.8 µs |
-| Bun.hash           | ⚙️ Built in     |     12.9 ns |     14.2 ns |    24.8 ns |     531 ns |      8.3 µs |
+| **@lukeed/xxhash** | **Wasm**        | **26.6 ns** | **36.2 ns** | **103 ns** | **4.1 µs** | **65.9 µs** |
+| hash-wasm          | Wasm            |      201 ns |      207 ns |     309 ns |     6.2 µs |     96.4 µs |
+| @node-rs/xxhash    | ⚙️ Native addon |      118 ns |      134 ns |     478 ns |    22.8 µs |      362 µs |
+| xxhash-addon       | ⚙️ Native addon |     64.9 ns |     66.6 ns |    82.2 ns |     1.2 µs |     17.9 µs |
+| Bun.hash           | ⚙️ Built in     |     12.9 ns |     14.1 ns |    24.7 ns |     530 ns |      7.9 µs |
 
 ### XXH64 of an ASCII string
 
 | Library            | Type            |    24 chars | 1,000 chars | 21,845 chars | 21,846 chars | 100,000 chars | 1,000,000 chars |
 | ------------------ | --------------- | ----------: | ----------: | -----------: | -----------: | ------------: | --------------: |
-| **@lukeed/xxhash** | **Wasm**        | **37.9 ns** |  **115 ns** |   **1.3 µs** |   **1.5 µs** |    **6.6 µs** |     **64.5 µs** |
-| xxhash-wasm        | Wasm            |     27.8 ns |     76.3 ns |       1.1 µs |       1.1 µs |        5.1 µs |         56.0 µs |
-| hash-wasm          | Wasm            |      318 ns |      553 ns |       2.7 µs |       2.7 µs |        9.3 µs |         95.3 µs |
-| @node-rs/xxhash    | ⚙️ Native addon |      143 ns |      203 ns |       1.5 µs |       1.5 µs |        6.5 µs |         70.8 µs |
-| xxhash-addon       | ⚙️ Native addon |      143 ns |      325 ns |       2.1 µs |       2.1 µs |        7.8 µs |         80.2 µs |
-| Bun.hash           | ⚙️ Built in     |     15.1 ns |     66.1 ns |       1.1 µs |       1.1 µs |        4.9 µs |         48.4 µs |
+| **@lukeed/xxhash** | **Wasm**        | **37.5 ns** |  **115 ns** |   **1.3 µs** |   **1.5 µs** |    **6.6 µs** |     **64.6 µs** |
+| xxhash-wasm        | Wasm            |     27.6 ns |     75.7 ns |       1.1 µs |       1.1 µs |        5.2 µs |         56.7 µs |
+| hash-wasm          | Wasm            |      333 ns |      551 ns |       2.7 µs |       2.7 µs |        9.2 µs |         97.0 µs |
+| @node-rs/xxhash    | ⚙️ Native addon |      147 ns |      211 ns |       1.5 µs |       1.5 µs |        6.5 µs |         72.3 µs |
+| xxhash-addon       | ⚙️ Native addon |      130 ns |      334 ns |       2.1 µs |       2.1 µs |        7.7 µs |         79.3 µs |
+| Bun.hash           | ⚙️ Built in     |     14.9 ns |     66.3 ns |       1.1 µs |       1.1 µs |        4.9 µs |         48.3 µs |
 
 ### XXH3 of an ASCII string
 
 | Library            | Type            |    24 chars | 1,000 chars | 21,845 chars | 21,846 chars | 100,000 chars | 1,000,000 chars |
 | ------------------ | --------------- | ----------: | ----------: | -----------: | -----------: | ------------: | --------------: |
-| **@lukeed/xxhash** | **Wasm**        | **43.0 ns** |  **144 ns** |   **1.5 µs** |   **1.5 µs** |    **6.6 µs** |     **64.9 µs** |
-| hash-wasm          | Wasm            |      340 ns |      743 ns |       3.6 µs |       3.5 µs |       12.9 µs |          131 µs |
-| @node-rs/xxhash    | ⚙️ Native addon |      149 ns |      524 ns |       8.2 µs |       8.3 µs |       37.2 µs |          378 µs |
-| xxhash-addon       | ⚙️ Native addon |      131 ns |      330 ns |       1.5 µs |       1.5 µs |        5.2 µs |         55.4 µs |
-| Bun.hash           | ⚙️ Built in     |     16.9 ns |     35.8 ns |       403 ns |       401 ns |        1.7 µs |         16.9 µs |
+| **@lukeed/xxhash** | **Wasm**        | **43.2 ns** |  **140 ns** |   **1.4 µs** |   **1.5 µs** |    **6.6 µs** |     **64.6 µs** |
+| hash-wasm          | Wasm            |      341 ns |      748 ns |       3.5 µs |       3.5 µs |       12.9 µs |          130 µs |
+| @node-rs/xxhash    | ⚙️ Native addon |      154 ns |      524 ns |       8.2 µs |       8.2 µs |       37.0 µs |          379 µs |
+| xxhash-addon       | ⚙️ Native addon |      130 ns |      316 ns |       1.5 µs |       1.5 µs |        5.2 µs |         55.7 µs |
+| Bun.hash           | ⚙️ Built in     |     16.9 ns |     35.9 ns |       409 ns |       406 ns |        1.8 µs |         17.3 µs |
 
 ### XXH64 of a mixed string
 
 | Library            | Type            |    24 chars | 1,000 chars | 21,845 chars | 21,846 chars | 100,000 chars | 1,000,000 chars |
 | ------------------ | --------------- | ----------: | ----------: | -----------: | -----------: | ------------: | --------------: |
-| **@lukeed/xxhash** | **Wasm**        | **76.1 ns** |  **354 ns** |   **6.4 µs** |   **6.6 µs** |   **29.8 µs** |      **297 µs** |
-| xxhash-wasm        | Wasm            |     62.7 ns |      340 ns |       6.2 µs |       6.1 µs |       28.0 µs |          278 µs |
-| hash-wasm          | Wasm            |      368 ns |      721 ns |       8.4 µs |       8.5 µs |       35.8 µs |          356 µs |
-| @node-rs/xxhash    | ⚙️ Native addon |      183 ns |      511 ns |       7.9 µs |       7.9 µs |       35.0 µs |          354 µs |
-| xxhash-addon       | ⚙️ Native addon |      155 ns |      501 ns |       7.7 µs |       7.7 µs |       33.3 µs |          348 µs |
-| Bun.hash           | ⚙️ Built in     |     31.4 ns |      315 ns |       6.1 µs |       6.2 µs |       27.5 µs |          278 µs |
+| **@lukeed/xxhash** | **Wasm**        | **75.6 ns** |  **354 ns** |   **6.3 µs** |   **6.6 µs** |   **29.8 µs** |      **296 µs** |
+| xxhash-wasm        | Wasm            |     62.2 ns |      339 ns |       6.2 µs |       6.2 µs |       27.8 µs |          279 µs |
+| hash-wasm          | Wasm            |      375 ns |      728 ns |       8.4 µs |       8.4 µs |       35.6 µs |          364 µs |
+| @node-rs/xxhash    | ⚙️ Native addon |      183 ns |      510 ns |       7.9 µs |       7.8 µs |       35.0 µs |          356 µs |
+| xxhash-addon       | ⚙️ Native addon |      151 ns |      549 ns |       7.7 µs |       7.7 µs |       33.7 µs |          360 µs |
+| Bun.hash           | ⚙️ Built in     |     31.3 ns |      313 ns |       6.1 µs |       6.1 µs |       27.9 µs |          280 µs |
 
 ### XXH3 of a mixed string
 
 | Library            | Type            |    24 chars | 1,000 chars | 21,845 chars | 21,846 chars | 100,000 chars | 1,000,000 chars |
 | ------------------ | --------------- | ----------: | ----------: | -----------: | -----------: | ------------: | --------------: |
-| **@lukeed/xxhash** | **Wasm**        | **78.1 ns** |  **381 ns** |   **6.5 µs** |   **6.5 µs** |   **29.8 µs** |      **298 µs** |
-| hash-wasm          | Wasm            |      370 ns |      809 ns |       9.6 µs |       9.6 µs |       40.3 µs |          416 µs |
-| @node-rs/xxhash    | ⚙️ Native addon |      192 ns |      921 ns |      16.7 µs |      16.7 µs |       75.4 µs |          746 µs |
-| xxhash-addon       | ⚙️ Native addon |      153 ns |      510 ns |       7.1 µs |       7.0 µs |       30.2 µs |          316 µs |
-| Bun.hash           | ⚙️ Built in     |     24.9 ns |      269 ns |       5.3 µs |       5.2 µs |       23.4 µs |          241 µs |
+| **@lukeed/xxhash** | **Wasm**        | **78.3 ns** |  **375 ns** |   **6.5 µs** |   **6.6 µs** |   **29.6 µs** |      **298 µs** |
+| hash-wasm          | Wasm            |      365 ns |      809 ns |       9.6 µs |       9.5 µs |       40.2 µs |          415 µs |
+| @node-rs/xxhash    | ⚙️ Native addon |      189 ns |      921 ns |      16.7 µs |      16.6 µs |       75.4 µs |          755 µs |
+| xxhash-addon       | ⚙️ Native addon |      148 ns |      506 ns |       7.0 µs |       7.0 µs |       30.5 µs |          313 µs |
+| Bun.hash           | ⚙️ Built in     |     24.9 ns |      269 ns |       5.2 µs |       5.2 µs |       23.4 µs |          240 µs |
 
 ## Chromium
 
@@ -140,47 +140,47 @@ Times are medians for one hash, and lower is better. ⚙️ marks native code.
 
 | Library            | Type     |         8 B |        64 B |        1 KB |      64 KB |        1 MB |
 | ------------------ | -------- | ----------: | ----------: | ----------: | ---------: | ----------: |
-| **@lukeed/xxhash** | **Wasm** | **18.6 ns** | **22.6 ns** | **71.0 ns** | **3.4 µs** | **54.4 µs** |
-| xxhash-wasm        | Wasm     |     33.2 ns |     43.6 ns |     93.9 ns |     3.8 µs |     64.5 µs |
-| hash-wasm          | Wasm     |      181 ns |      181 ns |      231 ns |     3.7 µs |     57.3 µs |
-| xxhashjs           | JS       |      7.3 µs |      8.4 µs |     19.1 µs |     744 µs |    11900 µs |
+| **@lukeed/xxhash** | **Wasm** | **18.5 ns** | **22.6 ns** | **71.8 ns** | **3.3 µs** | **53.8 µs** |
+| xxhash-wasm        | Wasm     |     32.3 ns |     42.7 ns |     95.7 ns |     3.7 µs |     64.9 µs |
+| hash-wasm          | Wasm     |      178 ns |      181 ns |      231 ns |     3.7 µs |     56.3 µs |
+| xxhashjs           | JS       |      8.1 µs |      9.2 µs |     19.8 µs |     738 µs |    11700 µs |
 
 ### XXH3
 
-| Library            | Type     |         8 B |        64 B |       1 KB |      64 KB |        1 MB |
-| ------------------ | -------- | ----------: | ----------: | ---------: | ---------: | ----------: |
-| **@lukeed/xxhash** | **Wasm** | **18.7 ns** | **33.2 ns** | **102 ns** | **4.3 µs** | **68.5 µs** |
-| hash-wasm          | Wasm     |      203 ns |      212 ns |     317 ns |     6.3 µs |     98.0 µs |
+| Library            | Type     |         8 B |        64 B |        1 KB |      64 KB |        1 MB |
+| ------------------ | -------- | ----------: | ----------: | ----------: | ---------: | ----------: |
+| **@lukeed/xxhash** | **Wasm** | **18.4 ns** | **33.0 ns** | **99.6 ns** | **4.2 µs** | **69.0 µs** |
+| hash-wasm          | Wasm     |      199 ns |      212 ns |      319 ns |     6.3 µs |     96.2 µs |
 
 ### XXH64 of an ASCII string
 
 | Library            | Type     |    24 chars | 1,000 chars | 21,845 chars | 21,846 chars | 100,000 chars | 1,000,000 chars |
 | ------------------ | -------- | ----------: | ----------: | -----------: | -----------: | ------------: | --------------: |
-| **@lukeed/xxhash** | **Wasm** | **62.3 ns** |  **600 ns** |   **8.5 µs** |   **8.7 µs** |   **38.5 µs** |      **383 µs** |
-| xxhash-wasm        | Wasm     |      167 ns |      549 ns |       8.5 µs |       8.5 µs |       37.9 µs |          771 µs |
-| hash-wasm          | Wasm     |      854 ns |      1.7 µs |      17.9 µs |      17.4 µs |       72.9 µs |         2200 µs |
+| **@lukeed/xxhash** | **Wasm** | **61.0 ns** |  **586 ns** |   **8.3 µs** |   **8.7 µs** |   **38.5 µs** |      **385 µs** |
+| xxhash-wasm        | Wasm     |      167 ns |      549 ns |       8.5 µs |       8.5 µs |       37.9 µs |          757 µs |
+| hash-wasm          | Wasm     |      879 ns |      1.7 µs |      17.9 µs |      17.4 µs |       72.9 µs |         2600 µs |
 
 ### XXH3 of an ASCII string
 
 | Library            | Type     |    24 chars | 1,000 chars | 21,845 chars | 21,846 chars | 100,000 chars | 1,000,000 chars |
 | ------------------ | -------- | ----------: | ----------: | -----------: | -----------: | ------------: | --------------: |
-| **@lukeed/xxhash** | **Wasm** | **59.8 ns** |  **620 ns** |   **8.7 µs** |   **9.0 µs** |   **40.0 µs** |      **400 µs** |
-| hash-wasm          | Wasm     |      830 ns |      1.7 µs |      18.3 µs |      18.4 µs |       75.0 µs |         2250 µs |
+| **@lukeed/xxhash** | **Wasm** | **59.8 ns** |  **630 ns** |   **8.7 µs** |   **8.9 µs** |   **40.0 µs** |      **392 µs** |
+| hash-wasm          | Wasm     |      830 ns |      1.8 µs |      18.3 µs |      18.1 µs |       74.3 µs |         2250 µs |
 
 ### XXH64 of a mixed string
 
 | Library            | Type     |   24 chars | 1,000 chars | 21,845 chars | 21,846 chars | 100,000 chars | 1,000,000 chars |
 | ------------------ | -------- | ---------: | ----------: | -----------: | -----------: | ------------: | --------------: |
-| **@lukeed/xxhash** | **Wasm** | **244 ns** |  **1.3 µs** |  **23.7 µs** |  **23.8 µs** |    **108 µs** |     **1100 µs** |
-| xxhash-wasm        | Wasm     |     191 ns |      1.3 µs |      25.0 µs |      24.7 µs |        110 µs |         1767 µs |
-| hash-wasm          | Wasm     |     891 ns |      2.6 µs |      36.1 µs |      36.9 µs |        150 µs |         3650 µs |
+| **@lukeed/xxhash** | **Wasm** | **244 ns** |  **1.3 µs** |  **23.7 µs** |  **23.8 µs** |    **108 µs** |     **1080 µs** |
+| xxhash-wasm        | Wasm     |     191 ns |      1.3 µs |      23.8 µs |      23.8 µs |        108 µs |         1767 µs |
+| hash-wasm          | Wasm     |     867 ns |      2.6 µs |      36.8 µs |      35.5 µs |        153 µs |         3000 µs |
 
 ### XXH3 of a mixed string
 
 | Library            | Type     |   24 chars | 1,000 chars | 21,845 chars | 21,846 chars | 100,000 chars | 1,000,000 chars |
 | ------------------ | -------- | ---------: | ----------: | -----------: | -----------: | ------------: | --------------: |
-| **@lukeed/xxhash** | **Wasm** | **260 ns** |  **1.3 µs** |  **24.2 µs** |  **24.3 µs** |    **110 µs** |     **1120 µs** |
-| hash-wasm          | Wasm     |     891 ns |      2.6 µs |      36.1 µs |      36.9 µs |        157 µs |         3100 µs |
+| **@lukeed/xxhash** | **Wasm** | **256 ns** |  **1.3 µs** |  **24.2 µs** |  **24.3 µs** |    **110 µs** |     **1100 µs** |
+| hash-wasm          | Wasm     |     903 ns |      2.7 µs |      36.8 µs |      36.9 µs |        157 µs |         3000 µs |
 
 ## workerd
 
@@ -188,38 +188,38 @@ Times are medians for one hash, and lower is better. ⚙️ marks native code.
 
 | Library            | Type     |         8 B |        64 B |        1 KB |      64 KB |        1 MB |
 | ------------------ | -------- | ----------: | ----------: | ----------: | ---------: | ----------: |
-| **@lukeed/xxhash** | **Wasm** | **16.6 ns** | **23.3 ns** | **79.5 ns** | **3.9 µs** | **62.1 µs** |
-| xxhashjs           | JS       |      7.6 µs |      8.3 µs |     13.8 µs |     377 µs |     5959 µs |
+| **@lukeed/xxhash** | **Wasm** | **16.5 ns** | **23.0 ns** | **79.3 ns** | **3.9 µs** | **61.8 µs** |
+| xxhashjs           | JS       |      7.6 µs |      8.1 µs |     13.7 µs |     378 µs |     5949 µs |
 
 ### XXH3
 
 | Library            | Type     |         8 B |        64 B |       1 KB |      64 KB |        1 MB |
 | ------------------ | -------- | ----------: | ----------: | ---------: | ---------: | ----------: |
-| **@lukeed/xxhash** | **Wasm** | **18.8 ns** | **34.3 ns** | **115 ns** | **4.7 µs** | **76.7 µs** |
+| **@lukeed/xxhash** | **Wasm** | **18.5 ns** | **34.0 ns** | **116 ns** | **4.8 µs** | **76.5 µs** |
 
 ### XXH64 of an ASCII string
 
 | Library            | Type     |    24 chars | 1,000 chars | 21,845 chars | 21,846 chars | 100,000 chars | 1,000,000 chars |
 | ------------------ | -------- | ----------: | ----------: | -----------: | -----------: | ------------: | --------------: |
-| **@lukeed/xxhash** | **Wasm** | **50.3 ns** |  **162 ns** |   **1.5 µs** |   **1.7 µs** |    **7.2 µs** |     **70.8 µs** |
+| **@lukeed/xxhash** | **Wasm** | **49.4 ns** |  **160 ns** |   **1.5 µs** |   **1.6 µs** |    **7.1 µs** |     **70.6 µs** |
 
 ### XXH3 of an ASCII string
 
 | Library            | Type     |    24 chars | 1,000 chars | 21,845 chars | 21,846 chars | 100,000 chars | 1,000,000 chars |
 | ------------------ | -------- | ----------: | ----------: | -----------: | -----------: | ------------: | --------------: |
-| **@lukeed/xxhash** | **Wasm** | **49.7 ns** |  **225 ns** |   **1.9 µs** |   **2.0 µs** |    **8.7 µs** |     **85.3 µs** |
+| **@lukeed/xxhash** | **Wasm** | **49.4 ns** |  **224 ns** |   **1.9 µs** |   **2.0 µs** |    **8.6 µs** |     **84.7 µs** |
 
 ### XXH64 of a mixed string
 
 | Library            | Type     |   24 chars | 1,000 chars | 21,845 chars | 21,846 chars | 100,000 chars | 1,000,000 chars |
 | ------------------ | -------- | ---------: | ----------: | -----------: | -----------: | ------------: | --------------: |
-| **@lukeed/xxhash** | **Wasm** | **151 ns** |  **1.2 µs** |  **23.4 µs** |  **23.4 µs** |    **106 µs** |     **1064 µs** |
+| **@lukeed/xxhash** | **Wasm** | **142 ns** |  **1.2 µs** |  **23.4 µs** |  **23.2 µs** |    **105 µs** |     **1059 µs** |
 
 ### XXH3 of a mixed string
 
 | Library            | Type     |   24 chars | 1,000 chars | 21,845 chars | 21,846 chars | 100,000 chars | 1,000,000 chars |
 | ------------------ | -------- | ---------: | ----------: | -----------: | -----------: | ------------: | --------------: |
-| **@lukeed/xxhash** | **Wasm** | **160 ns** |  **1.3 µs** |  **23.6 µs** |  **24.0 µs** |    **107 µs** |     **1082 µs** |
+| **@lukeed/xxhash** | **Wasm** | **172 ns** |  **1.2 µs** |  **23.8 µs** |  **23.7 µs** |    **107 µs** |     **1085 µs** |
 
 ## Across languages
 
@@ -229,10 +229,10 @@ Native code, next to `@lukeed/xxhash` in Node.
 
 | Library                   | Type      |         8 B |        64 B |        1 KB |      64 KB |        1 MB |
 | ------------------------- | --------- | ----------: | ----------: | ----------: | ---------: | ----------: |
-| **@lukeed/xxhash — Node** | **Wasm**  | **15.9 ns** | **21.6 ns** | **69.8 ns** | **3.3 µs** | **54.6 µs** |
-| Blood std — Blood         | ⚙️ Native |      2.5 ns |      7.4 ns |     44.8 ns |     2.6 µs |     40.9 µs |
-| std.hash — Zig            | ⚙️ Native |      1.5 ns |      4.9 ns |     28.3 ns |     3.2 µs |     50.6 µs |
-| xxHash (C) — Rust         | ⚙️ Native |      3.0 ns |      7.9 ns |     44.1 ns |     2.5 µs |     40.4 µs |
+| **@lukeed/xxhash — Node** | **Wasm**  | **15.8 ns** | **21.6 ns** | **69.1 ns** | **3.3 µs** | **54.2 µs** |
+| Blood std — Blood         | ⚙️ Native |      2.5 ns |      7.4 ns |     44.6 ns |     2.6 µs |     40.8 µs |
+| std.hash — Zig            | ⚙️ Native |      1.5 ns |      4.9 ns |     28.2 ns |     3.2 µs |     50.6 µs |
+| xxHash (C) — Rust         | ⚙️ Native |      3.0 ns |      7.9 ns |     43.9 ns |     2.5 µs |     40.4 µs |
 | twox-hash — Rust          | ⚙️ Native |      2.3 ns |      7.6 ns |     43.9 ns |     2.5 µs |     40.5 µs |
 | cespare/xxhash — Go       | ⚙️ Native |      3.3 ns |      7.9 ns |     44.9 ns |     2.6 µs |     41.2 µs |
 
@@ -240,8 +240,8 @@ Native code, next to `@lukeed/xxhash` in Node.
 
 | Library                   | Type      |         8 B |        64 B |        1 KB |      64 KB |        1 MB |
 | ------------------------- | --------- | ----------: | ----------: | ----------: | ---------: | ----------: |
-| **@lukeed/xxhash — Node** | **Wasm**  | **17.6 ns** | **31.4 ns** | **98.0 ns** | **3.9 µs** | **62.5 µs** |
-| std.hash — Zig            | ⚙️ Native |      1.0 ns |      6.0 ns |      3.1 µs |     173 µs |     2750 µs |
-| xxHash (C) — Rust         | ⚙️ Native |      1.9 ns |      3.3 ns |     27.3 ns |     1.6 µs |     26.1 µs |
-| twox-hash — Rust          | ⚙️ Native |      2.0 ns |      3.2 ns |     20.5 ns |     1.2 µs |     18.6 µs |
-| zeebo/xxh3 — Go           | ⚙️ Native |      3.1 ns |      4.2 ns |     15.0 ns |     478 ns |      7.3 µs |
+| **@lukeed/xxhash — Node** | **Wasm**  | **17.6 ns** | **31.5 ns** | **96.1 ns** | **3.8 µs** | **62.4 µs** |
+| std.hash — Zig            | ⚙️ Native |      1.0 ns |      6.0 ns |      3.0 µs |     172 µs |     2748 µs |
+| xxHash (C) — Rust         | ⚙️ Native |      1.9 ns |      3.3 ns |     27.4 ns |     1.6 µs |     26.2 µs |
+| twox-hash — Rust          | ⚙️ Native |      2.0 ns |      3.2 ns |     20.1 ns |     1.2 µs |     18.6 µs |
+| zeebo/xxh3 — Go           | ⚙️ Native |      3.0 ns |      4.2 ns |     14.9 ns |     456 ns |      6.9 µs |
